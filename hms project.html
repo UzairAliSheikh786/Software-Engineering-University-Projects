@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>HMS — Hospital Management System</title>
+
+  <style>
+    :root{
+      --primary:#0f172a; /* dark navy */
+      --accent:#2563eb; /* blue */
+      --muted:#64748b;
+      --card:#ffffff;
+      --glass: rgba(15,23,42,0.06);
+    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,Segoe UI,Arial,sans-serif}
+    html,body{height:100%;background:linear-gradient(180deg,#f8fafc 0%, #eef2ff 100%);color:var(--primary)}
+
+    /* NAV */
+    .nav{width:100%;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;background:rgba(255,255,255,0.7);backdrop-filter:blur(6px);box-shadow:0 4px 20px rgba(16,24,40,0.06);z-index:40}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:44px;height:44px;background:var(--accent);border-radius:10px;display:grid;place-items:center;color:white;font-weight:700}
+    .brand h1{font-size:18px}
+    .nav-links{display:flex;gap:18px;align-items:center}
+    .nav-links button{background:none;border:none;color:var(--primary);font-weight:600;padding:8px 12px;border-radius:8px;cursor:pointer}
+    .nav-actions{display:flex;gap:8px}
+    .btn{background:var(--accent);color:white;padding:8px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:600}
+    .ghost{background:transparent;border:1px solid rgba(15,23,42,0.06);padding:8px 12px;border-radius:10px}
+
+    /* mobile */
+    .hamburger{display:none;background:none;border:none}
+    @media(max-width:880px){
+      .nav-links{display:none}
+      .hamburger{display:block}
+    }
+
+    /* LAYOUT */
+    .container{max-width:1100px;margin:28px auto;padding:0 20px}
+
+    .hero{display:grid;grid-template-columns:1fr 420px;gap:28px;align-items:center;margin-bottom:28px}
+    .hero-card{background:var(--card);padding:28px;border-radius:16px;box-shadow:0 12px 30px rgba(16,24,40,0.06)}
+    .hero h2{font-size:28px;margin-bottom:8px}
+    .hero p{color:var(--muted);margin-bottom:18px}
+    .quick-actions{display:flex;gap:12px;margin-top:8px}
+
+    /* RIGHT PANEL */
+    .panel{background:linear-gradient(180deg,rgba(37,99,235,0.08),transparent);padding:18px;border-radius:12px}
+    .small{font-size:13px;color:var(--muted)}
+
+    /* Grid sections */
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:22px}
+    .card{background:var(--card);padding:16px;border-radius:12px;box-shadow:0 8px 22px rgba(16,24,40,0.04)}
+    @media(max-width:880px){.hero{grid-template-columns:1fr}.grid-3{grid-template-columns:1fr}}
+
+    /* DOCTOR CARDS */
+    .doctor-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+    .doctor{display:flex;gap:12px;align-items:center}
+    .avatar{width:56px;height:56px;border-radius:12px;background:var(--glass);display:grid;place-items:center;font-weight:700}
+
+    /* FORMS */
+    .form-row{display:flex;gap:10px}
+    .field{display:flex;flex-direction:column;margin-bottom:10px}
+    input,select,textarea{padding:10px;border-radius:8px;border:1px solid #e6eef8;background:white}
+    textarea{resize:vertical}
+
+    /* TABLE */
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:12px;border-bottom:1px solid #f1f5f9;text-align:left}
+    th{color:var(--muted);font-weight:600}
+
+    /* Footer */
+    footer{margin-top:28px;padding:20px;text-align:center;color:var(--muted)}
+
+    /* MODAL */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.5);display:none;align-items:center;justify-content:center;z-index:60}
+    .modal{background:var(--card);padding:20px;border-radius:12px;max-width:520px;width:94%}
+
+    /* Small helpers */
+    .muted{color:var(--muted)}
+    .space{height:14px}
+
+  </style>
+</head>
+<body>
+
+  <nav class="nav">
+    <div class="brand">
+      <div class="logo">H</div>
+      <div>
+        <h1>HMS Dashboard</h1>
+        <div class="small">Hospital Management System</div>
+      </div>
+    </div>
+
+    <div class="nav-links" id="navLinks">
+      <button onclick="show('home')">Home</button>
+      <button onclick="show('appointment')">Appointment</button>
+      <button onclick="show('doctors')">Doctors</button>
+      <button onclick="show('billing')">Billing</button>
+      <button onclick="show('contact')">Contact</button>
+    </div>
+
+    <div class="nav-actions">
+      <button class="ghost" onclick="show('login')">Login</button>
+      <button class="btn" onclick="show('register')">Register</button>
+      <button class="hamburger" onclick="toggleMobileMenu()">☰</button>
+    </div>
+  </nav>
+
+  <div class="container">
+
+    <!-- HOME -->
+    <section id="home" data-section style="background:url('/mnt/data/003fb860-40df-4512-9cd9-1c83f695848a.png') center/cover no-repeat; padding:40px 0; border-radius:12px;">
+      <div style="backdrop-filter:blur(4px); background:rgba(255,255,255,0.6); padding:20px; border-radius:12px; text-align:center; margin-bottom:20px">
+        <img src="https://www.webdreams.in/blog/wp-content/uploads/2024/04/hms_new_final.png" alt="HMS Banner" style="max-width:100%;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,0.15);" />
+      </div
+      <div class="hero">
+        <div class="hero-card">
+          <h2>Welcome to the Hospital Management System</h2>
+          <p class="muted">Manage patients, appointments, doctors and billing from one clean interface. This responsive prototype is built for your HMS project — interactive but fully front-end (dummy data).</p>
+
+          <div class="quick-actions">
+            <button class="btn" onclick="show('appointment')">Book Appointment</button>
+            <button class="ghost" onclick="show('doctors')">View Doctors</button>
+          </div>
+
+          <div class="space"></div>
+
+          <div class="grid-3">
+            <div class="card">
+              <div class="small">Total Doctors</div>
+              <div style="font-size:20px;font-weight:700">3</div>
+            </div>
+            <div class="card">
+              <div class="small">Today's Appointments</div>
+              <div style="font-size:20px;font-weight:700" id="todayCount">1</div>
+            </div>
+            <div class="card">
+              <div class="small">Pending Bills</div>
+              <div style="font-size:20px;font-weight:700">2</div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="panel">
+          <div class="small">Quick Patient Lookup</div>
+          <div style="margin-top:10px">
+            <input id="lookupInput" placeholder="Search patient name or ID" style="width:100%;padding:10px;border-radius:8px;border:1px solid #e6eef8" />
+          </div>
+          <div class="space"></div>
+          <div class="small">Notifications</div>
+          <ul style="margin-top:8px;list-style:none;padding-left:0;color:var(--muted)">
+            <li>• Appointment reminder for Ali at 3:00 PM</li>
+            <li>• New lab results available for Sana</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- APPOINTMENT -->
+    <section id="appointment" data-section style="display:none">
+      <div class="card">
+        <h3>Book Appointment</h3>
+        <p class="muted">Choose patient, doctor and date. This will create a dummy appointment in the local UI state.</p>
+
+        <div style="margin-top:12px;max-width:820px">
+          <div class="form-row">
+            <div style="flex:1">
+              <div class="field"><label>Patient Name</label><input id="patientName" placeholder="e.g. Ali Khan" /></div>
+            </div>
+            <div style="width:260px">
+              <div class="field"><label>Doctor</label><select id="selectDoctor"></select></div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div style="flex:1">
+              <div class="field"><label>Date & Time</label><input id="apptDate" type="datetime-local" /></div>
+            </div>
+            <div style="width:160px">
+              <div class="field"><label>Type</label><select id="apptType"><option>Consultation</option><option>Follow-up</option><option>Lab Review</option></select></div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;margin-top:8px">
+            <button class="btn" onclick="createAppointment()">Confirm Appointment</button>
+            <button class="ghost" onclick="resetAppointmentForm()">Reset</button>
+          </div>
+
+          <div id="apptList" style="margin-top:18px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOCTORS -->
+    <section id="doctors" data-section style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3>Doctors</h3>
+        <div class="small">Click a doctor for full profile</div>
+      </div>
+
+      <div class="doctor-grid">
+        <!-- doctor cards injected here -->
+      </div>
+    </section>
+
+    <!-- BILLING -->
+    <section id="billing" data-section style="display:none">
+      <div class="card">
+        <h3>Billing</h3>
+        <p class="muted">Add services to generate a simple invoice.</p>
+
+        <div style="margin-top:12px;max-width:800px">
+          <div style="display:flex;gap:10px;align-items:end">
+            <div style="flex:1">
+              <label>Service</label>
+              <input id="serviceName" placeholder="e.g. Blood Test" />
+            </div>
+            <div style="width:160px">
+              <label>Cost</label>
+              <input id="serviceCost" type="number" placeholder="15" />
+            </div>
+            <div>
+              <button class="btn" onclick="addService()">Add</button>
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <table id="billTable">
+              <thead><tr><th>Service</th><th>Cost</th><th></th></tr></thead>
+              <tbody></tbody>
+              <tfoot><tr><th>Total</th><th id="billTotal">$0</th><th></th></tr></tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" data-section style="display:none">
+      <div class="card" style="max-width:720px;margin:auto">
+        <h3>Contact Us</h3>
+        <p class="muted">Send an inquiry — this will only simulate sending in the front-end demo.</p>
+        <div style="margin-top:12px">
+          <div class="field"><label>Your Name</label><input id="contactName" /></div>
+          <div class="field"><label>Email</label><input id="contactEmail" type="email" /></div>
+          <div class="field"><label>Message</label><textarea id="contactMsg"></textarea></div>
+          <div style="display:flex;gap:8px"><button class="btn" onclick="sendContact()">Send</button><button class="ghost" onclick="clearContact()">Clear</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOGIN -->
+    <section id="login" data-section style="display:none">
+      <div class="card" style="max-width:420px;margin:auto">
+        <h3>Login</h3>
+        <div class="field"><label>Email</label><input id="loginEmail" type="email" /></div>
+        <div class="field"><label>Password</label><input id="loginPass" type="password" /></div>
+        <div style="display:flex;gap:8px"><button class="btn" onclick="login()">Login</button><button class="ghost" onclick="show('register')">Create account</button></div>
+        <p class="muted" style="margin-top:10px">(Demo login — any email/password accepted)</p>
+      </div>
+    </section>
+
+    <!-- REGISTER -->
+    <section id="register" data-section style="display:none">
+      <div class="card" style="max-width:520px;margin:auto">
+        <h3>Register</h3>
+        <div class="field"><label>Full name</label><input id="regName" /></div>
+        <div class="field"><label>Email</label><input id="regEmail" type="email" /></div>
+        <div class="field"><label>Password</label><input id="regPass" type="password" /></div>
+        <div style="display:flex;gap:8px"><button class="btn" onclick="register()">Register</button><button class="ghost" onclick="show('login')">Have account?</button></div>
+      </div>
+    </section>
+
+    <div class="space"></div>
+
+    <footer>
+      Built as a responsive HMS front-end prototype — interactive demo with local UI state. Let me know if you want it wired to a backend (API + database).
+    </footer>
+
+  </div>
+
+  <!-- DOCTOR MODAL -->
+  <div class="modal-backdrop" id="modal">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+  <script>
+    /* --- Dummy data (replace with your DB later) --- */
+    const doctors = [
+      {id:1,name:'Dr. Uzair Ali',spec:'Cardiologist',exp:12,qual:'MBBS, FCPS (Cardiology)',fees:40},
+      {id:2,name:'Dr. Ibad Khatak',spec:'Neurologist',exp:10,qual:'MBBS, FCPS (Neurology)',fees:50},
+      
+      {id:4,name:'Dr. Waleedullah',spec:'Orthopedic',exp:8,qual:'MBBS, MS (Orthopedics)',fees:35}
+    ];
+
+    const state = {appointments:[],services:[]};
+
+    /* --- UI bootstrap --- */
+    function init(){
+      // populate doctor selects and grid
+      const select = document.getElementById('selectDoctor');
+      const grid = document.querySelector('.doctor-grid');
+      doctors.forEach(d=>{
+        const opt = document.createElement('option'); opt.value = d.id; opt.textContent = `${d.name} — ${d.spec}`; select.appendChild(opt);
+
+        const card = document.createElement('div'); card.className='card doctor';
+        card.innerHTML = `
+          <div class=avatar>${d.name.split(' ')[1][0] || d.name[0]}</div>
+          <div style='flex:1'>
+            <div style='display:flex;justify-content:space-between;align-items:center'>
+              <div><strong>${d.name}</strong><div class='muted'>${d.spec}</div></div>
+              <div><button class='btn' onclick='openDoctor(${d.id})'>View</button></div>
+            </div>
+            <div class='small' style='margin-top:8px'>Experience: ${d.exp} years • Fees: $${d.fees}</div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      renderAppointments();
+      renderBill();
+      updateTodayCount();
+    }
+
+    /* --- Navigation --- */
+    function show(id){
+      document.querySelectorAll('[data-section]').forEach(s=>s.style.display='none');
+      document.getElementById(id).style.display='block';
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+    function toggleMobileMenu(){
+      const links = document.getElementById('navLinks');
+      links.style.display = (links.style.display==='flex')? 'none':'flex';
+    }
+
+    /* --- Doctor modal --- */
+    function openDoctor(id){
+      const d = doctors.find(x=>x.id===id);
+      const modal = document.getElementById('modal');
+      const content = document.getElementById('modalContent');
+      content.innerHTML = `
+        <h3>${d.name}</h3>
+        <p class='muted'>${d.spec} • ${d.exp} years experience</p>
+        <div style='margin-top:10px'><strong>Qualifications</strong><p class='muted'>${d.qual}</p></div>
+        <div style='margin-top:12px;display:flex;gap:10px'><button class='btn' onclick='bookWith(${d.id})'>Book Appointment</button><button class='ghost' onclick='closeModal()'>Close</button></div>
+      `;
+      modal.style.display='flex';
+    }
+    function closeModal(){document.getElementById('modal').style.display='none'}
+
+    function bookWith(id){
+      closeModal(); show('appointment'); document.getElementById('selectDoctor').value = id; document.getElementById('patientName').focus();
+    }
+
+    /* --- Appointment actions --- */
+    function createAppointment(){
+      const name = document.getElementById('patientName').value.trim();
+      const docId = +document.getElementById('selectDoctor').value;
+      const date = document.getElementById('apptDate').value;
+      const type = document.getElementById('apptType').value;
+      if(!name||!docId||!date){alert('Please complete name, doctor and date'); return}
+      const doctor = doctors.find(d=>d.id===docId);
+      const appt = {id:Date.now(),patient:name,doctor:doctor.name,doctorId:docId,date,type};
+      state.appointments.push(appt);
+      renderAppointments(); resetAppointmentForm(); updateTodayCount();
+    }
+    function renderAppointments(){
+      const list = document.getElementById('apptList'); list.innerHTML='';
+      if(!state.appointments.length){ list.innerHTML='<p class=muted>No appointments yet.</p>'; return}
+      state.appointments.forEach(a=>{
+        const el = document.createElement('div'); el.className='card'; el.style.marginTop='8px';
+        el.innerHTML = `<div style='display:flex;justify-content:space-between;align-items:center'><div><strong>${a.patient}</strong><div class='muted'>${a.doctor} • ${new Date(a.date).toLocaleString()}</div></div><div><button class='ghost' onclick='cancelAppt(${a.id})'>Cancel</button></div></div>`;
+        list.appendChild(el);
+      });
+    }
+    function cancelAppt(id){ state.appointments = state.appointments.filter(a=>a.id!==id); renderAppointments(); updateTodayCount(); }
+    function resetAppointmentForm(){ document.getElementById('patientName').value=''; document.getElementById('apptDate').value=''; }
+
+    function updateTodayCount(){
+      const today = new Date().toISOString().slice(0,10);
+      const cnt = state.appointments.filter(a=>a.date && a.date.startsWith(today)).length;
+      document.getElementById('todayCount').textContent = cnt;
+    }
+
+    /* --- Billing --- */
+    function addService(){
+      const name = document.getElementById('serviceName').value.trim();
+      const cost = parseFloat(document.getElementById('serviceCost').value);
+      if(!name||isNaN(cost)){alert('Enter service and numeric cost'); return}
+      state.services.push({id:Date.now(),name,cost});
+      document.getElementById('serviceName').value=''; document.getElementById('serviceCost').value='';
+      renderBill();
+    }
+    function renderBill(){
+      const tbody = document.querySelector('#billTable tbody'); tbody.innerHTML='';
+      let total = 0;
+      state.services.forEach(s=>{ total+=s.cost; const tr=document.createElement('tr'); tr.innerHTML=`<td>${s.name}</td><td>$${s.cost.toFixed(2)}</td><td><button class='ghost' onclick='removeService(${s.id})'>Remove</button></td>`; tbody.appendChild(tr); });
+      document.getElementById('billTotal').textContent = '$'+total.toFixed(2);
+    }
+    function removeService(id){ state.services=state.services.filter(s=>s.id!==id); renderBill(); }
+
+    /* --- Contact/Login/Register --- */
+    function sendContact(){ const n=document.getElementById('contactName').value.trim(); const e=document.getElementById('contactEmail').value.trim(); const m=document.getElementById('contactMsg').value.trim(); if(!n||!e||!m){alert('Please complete the form');return} alert('Message sent (demo) — thank you, '+n); clearContact(); }
+    function clearContact(){ document.getElementById('contactName').value=''; document.getElementById('contactEmail').value=''; document.getElementById('contactMsg').value=''; }
+    function login(){ const e=document.getElementById('loginEmail').value; const p=document.getElementById('loginPass').value; if(!e||!p){alert('enter credentials');return} alert('Logged in (demo): '+e); show('home'); }
+    function register(){ const n=document.getElementById('regName').value; const e=document.getElementById('regEmail').value; const p=document.getElementById('regPass').value; if(!n||!e||!p){alert('complete all fields');return} alert('Account created (demo): '+n); show('login'); }
+
+    /* --- Mobile: hide modal when clicking backdrop --- */
+    document.getElementById('modal').addEventListener('click',function(e){ if(e.target===this) closeModal(); });
+
+    // init on load
+    window.addEventListener('DOMContentLoaded',()=>{ init(); show('home'); });
+  </script>
+</body>
+</html>
