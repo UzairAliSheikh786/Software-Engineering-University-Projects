@@ -1,4 +1,4 @@
-# University Projects
+# Software Engineering University Projects
 
 A collection of academic projects and coursework developed during Software Engineering studies.
 
@@ -23,10 +23,6 @@ This is an archive of coursework, not one integrated application. Some files may
 
 **Uzair Ali** · [GitHub](https://github.com/UzairAliSheikh786)
 
-## Search Keywords
-
-software-engineering, university-projects, academic-projects, student-projects, web-development, python, cpp, programming, coursework
-
-## Search Keywords
+## Search keywords
 
 software-engineering, university-projects, academic-projects, student-projects, web-development, python, cpp, programming, coursework
