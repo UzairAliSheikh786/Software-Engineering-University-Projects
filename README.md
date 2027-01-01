@@ -23,6 +23,6 @@ This is an archive of coursework, not one integrated application. Some files may
 
 **Uzair Ali** · [GitHub](https://github.com/UzairAliSheikh786)
 
-## Search keywords
+## Search Keywords
 
-software-engineering, university-projects, academic-projects, student-projects, web-development, python, cpp, programming, coursework
+software-engineering, university-projects, academic-projects, student-projects, coursework, semester-projects, programming-assignments, computer-science, web-development, frontend-development, html, css, javascript, python, cpp, c-plus-plus, object-oriented-programming, data-structures, algorithms, software-design, software-development, coding-practice, engineering-student, university-coursework, mini-projects, programming-fundamentals, project-collection, academic-learning, github-portfolio, student-developer
